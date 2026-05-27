@@ -50,7 +50,6 @@
   .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:1.5rem}
   .footer{text-align:center;margin-top:2.5rem;font-size:12px;color:#444}
   .footer a{color:#666;text-decoration:none}
-  .info{background:#1a2a1a;border:0.5px solid #2a4a2a;color:#88cc88;border-radius:10px;padding:12px 16px;font-size:12px;margin-bottom:1rem;line-height:1.5}
 </style>
 </head>
 <body>
@@ -63,10 +62,6 @@
 
   <div id="form-section">
     <div class="card">
-      <div class="field">
-        <label>Sua API Key do Google Gemini</label>
-        <input type="password" id="apikey" AIzaSyCV5Wid-wMD4nfXsQV2BHOviCeutrlnj4o />
-      </div>
       <div class="field">
         <label>Qual é o seu nicho?</label>
         <input type="text" id="nicho" placeholder="Ex: confeitaria artesanal, moda feminina, coaching de carreira..." />
@@ -88,10 +83,6 @@
           <option value="provocativo e ousado">Provocativo e ousado</option>
         </select>
       </div>
-    </div>
-
-    <div class="info">
-      🔑 Para obter sua API Key gratuita: acesse <strong>aistudio.google.com/apikey</strong>, faça login com Google e clique em "Create API Key". É gratuito e não precisa de cartão.
     </div>
 
     <div class="error" id="error-msg"></div>
@@ -122,9 +113,9 @@
 
 <script>
 let todosOsDias = [];
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxcw2paVmpKmIlL8W-4V_GoQbPOG_lyv6AZ1jbk9C86fyYozhOGKvp7dl6k7NW3kjs/exec';
 
 async function gerarConteudo() {
-  const apikey = document.getElementById('apikey').value.trim();
   const nicho = document.getElementById('nicho').value.trim();
   const publico = document.getElementById('publico').value.trim();
   const produto = document.getElementById('produto').value.trim();
@@ -132,11 +123,6 @@ async function gerarConteudo() {
   const errorEl = document.getElementById('error-msg');
   errorEl.style.display = 'none';
 
-  if (!apikey) {
-    errorEl.textContent = 'Cole sua API Key do Google Gemini para continuar.';
-    errorEl.style.display = 'block';
-    return;
-  }
   if (!nicho || !publico || !produto) {
     errorEl.textContent = 'Preencha todos os campos antes de gerar.';
     errorEl.style.display = 'block';
@@ -152,20 +138,12 @@ async function gerarConteudo() {
   const prompt = `Crie exatamente 30 ideias de conteúdo para Instagram para:\nNicho: ${nicho}\nPúblico: ${publico}\nProduto: ${produto}\nTom: ${tom}\n\nRetorne SOMENTE JSON válido sem markdown:\n{"dias":[{"dia":1,"tipo":"Reel","tema":"titulo curto","legenda":"legenda pronta com emojis e CTA","hashtags":"#tag1 #tag2 #tag3 #tag4 #tag5"}]}\n\nTipos: Reel, Carrossel, Foto, Stories. Alterne.\nDias 1-5: apresentação. 6-10: educação. 11-15: engajamento. 16-20: vendas. 21-30: bônus variados.\nLegendes específicas para ${nicho}, tom ${tom}.`;
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apikey}`;
-    const response = await fetch(url, {
+    const response = await fetch(SCRIPT_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.8, maxOutputTokens: 8192 }
-      })
+      body: JSON.stringify({ prompt })
     });
 
-    if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.error?.message || 'Erro ' + response.status);
-    }
+    if (!response.ok) throw new Error('Erro ' + response.status);
 
     const data = await response.json();
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -177,7 +155,7 @@ async function gerarConteudo() {
     todosOsDias = parsed.dias;
     renderDias(parsed.dias, nicho);
   } catch (err) {
-    errorEl.textContent = 'Erro: ' + err.message;
+    errorEl.textContent = 'Erro ao gerar. Tente novamente em alguns segundos.';
     errorEl.style.display = 'block';
     document.getElementById('form-section').style.opacity = '1';
     btn.disabled = false;
