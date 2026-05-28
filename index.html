@@ -113,7 +113,7 @@
 
 <script>
 let todosOsDias = [];
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzyI3aQBYqVmsrukUNZFIGSKQQ9gKWGrfc6q-HSjiGCTr65y8aUtw5Vjl5oLEu9g_YV/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqQCn3M4vpCua4QevEQGwAYJjM7D3ofOXmhq0PVhn-owWAQuUO7QxikdFmh5wCok_x/exec';
 
 async function gerarConteudo() {
   const nicho = document.getElementById('nicho').value.trim();
@@ -138,10 +138,8 @@ async function gerarConteudo() {
   const prompt = `Crie exatamente 30 ideias de conteúdo para Instagram para:\nNicho: ${nicho}\nPúblico: ${publico}\nProduto: ${produto}\nTom: ${tom}\n\nRetorne SOMENTE JSON válido sem markdown:\n{"dias":[{"dia":1,"tipo":"Reel","tema":"titulo curto","legenda":"legenda pronta com emojis e CTA","hashtags":"#tag1 #tag2 #tag3 #tag4 #tag5"}]}\n\nTipos: Reel, Carrossel, Foto, Stories. Alterne.\nDias 1-5: apresentação. 6-10: educação. 11-15: engajamento. 16-20: vendas. 21-30: bônus variados.\nLegendes específicas para ${nicho}, tom ${tom}.`;
 
   try {
-    const response = await fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ prompt })
-    });
+    const encodedPrompt = encodeURIComponent(prompt);
+    const response = await fetch(SCRIPT_URL + "?prompt=" + encodedPrompt);
 
     if (!response.ok) throw new Error('Erro ' + response.status);
 
